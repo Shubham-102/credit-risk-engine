@@ -1,6 +1,6 @@
 # Credit Risk Scoring Engine
 
-A full-stack ML platform for credit risk assessment — individual loan default prediction and corporate credit rating — built with LightGBM, SHAP explainability, FastAPI, and React.
+A full-stack ML platform for credit risk assessment individual loan default prediction and corporate credit rating built with LightGBM, SHAP explainability, FastAPI, and React.
 
 ![Python](https://img.shields.io/badge/Python-3.11-3776ab?style=flat-square&logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.111-009688?style=flat-square&logo=fastapi&logoColor=white)
