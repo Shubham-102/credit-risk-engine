@@ -1,0 +1,20 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+*.pkl
+*.joblib
+.env
+
+# Data — too large for GitHub
+backend/data/raw/
+backend/data/processed/
+*.csv
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+
+# Misc
+.DS_Store
+mlflow_runs/
