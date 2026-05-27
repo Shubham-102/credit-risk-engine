@@ -275,4 +275,3 @@ MIT License — free to use, modify, and distribute.
 
 ---
 
-*Built as a portfolio project targeting quantitative risk and ML engineering roles in financial services.*
