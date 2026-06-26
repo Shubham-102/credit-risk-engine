@@ -7,6 +7,8 @@ A full-stack ML platform for credit risk assessment individual loan default pred
 ![React](https://img.shields.io/badge/React-18-61dafb?style=flat-square&logo=react&logoColor=black)
 ![LightGBM](https://img.shields.io/badge/LightGBM-GPU-02569b?style=flat-square)
 ![SHAP](https://img.shields.io/badge/SHAP-Explainability-ff6b6b?style=flat-square)
+![CI](https://github.com/Shubham-102/credit-risk-engine/actions/workflows/ci.yml/badge.svg)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ed?style=flat-square&logo=docker&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-22c55e?style=flat-square)
 
 ---
@@ -19,7 +21,7 @@ This project implements an end-to-end credit risk platform covering two distinct
 
 **Corporate Credit** — rates companies on an S&P-style AAA→D scale using Altman Z-Score (1968) combined with a RandomForest classifier trained on 17 financial ratios with realistic sector-specific distortions for Utilities, Financials, and Technology.
 
-Both models are exposed via a FastAPI REST backend with a dark-themed React dashboard for live scoring, portfolio analysis, and macro stress testing.
+Both models are exposed via a FastAPI REST backend with a clean, light-themed React dashboard for live scoring, portfolio analysis, and macro stress testing.
 
 ---
 
@@ -164,14 +166,34 @@ curl -X POST http://localhost:8000/score/individual \
 
 ## Setup & Installation
 
-### Prerequisites
+### Option A — Docker (one command)
+
+```bash
+git clone https://github.com/Shubham-102/credit-risk-engine.git
+cd credit-risk-engine
+docker compose up --build
+```
+- Dashboard → http://localhost:5173
+- API + Swagger docs → http://localhost:8000/docs
+
+The backend image regenerates the synthetic corporate model at build time, so no
+dataset download is required.
+
+---
+
+### Option B — Local dev
+
+#### Prerequisites
 - Python 3.10+
 - Node.js 18+
-- NVIDIA GPU with CUDA 11.8+ (optional, falls back to CPU)
+
+> The pre-trained **consumer** (LightGBM) model ships with the repo, so the app runs
+> on a fresh clone with no dataset download. The **corporate** model is trained on
+> synthetic data and regenerated locally in ~10 seconds (see step 3).
 
 ### 1. Clone the repository
 ```bash
-git clone https://github.com/YOUR_USERNAME/credit-risk-engine.git
+git clone https://github.com/Shubham-102/credit-risk-engine.git
 cd credit-risk-engine
 ```
 
@@ -189,41 +211,98 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 3. Download dataset
+### 3. Generate the corporate model
 ```bash
-# Install Kaggle CLI
-pip install kaggle
-
-# Place kaggle.json in ~/.kaggle/ then:
-cd backend/data/raw
-kaggle datasets download -d wordsforthewise/lending-club --unzip
+# Synthetic data — no download required, deterministic (seed=42)
+python scripts/generate_corporate_model.py
 ```
 
-### 4. Run ML notebooks (in order)
+### 4. Start the API
 ```bash
-jupyter notebook
-```
-Run in sequence:
-1. `notebooks/01_eda_lending_club.ipynb`
-2. `notebooks/02_feature_engineering.ipynb`
-3. `notebooks/03_model_training.ipynb`
-4. `notebooks/04_corporate_credit.ipynb`
-
-### 5. Start the API
-```bash
-cd backend
 uvicorn app.main:app --reload
 # API running at http://localhost:8000
 # Swagger docs at http://localhost:8000/docs
 ```
 
-### 6. Start the dashboard
+### 5. Start the dashboard
 ```bash
 cd frontend
 npm install
 npm run dev
 # Dashboard running at http://localhost:5173
 ```
+
+---
+
+### (Optional) Reproduce the consumer model from scratch
+
+The committed LightGBM artifacts were produced from the full Lending Club dataset.
+To regenerate them end-to-end:
+
+```bash
+# Install the Kaggle CLI, place kaggle.json in ~/.kaggle/, then:
+cd backend/data/raw
+kaggle datasets download -d wordsforthewise/lending-club --unzip
+```
+
+Then run the notebooks in order (NVIDIA GPU with CUDA 11.8+ optional — falls back to CPU):
+1. `notebooks/01_eda_lending_club.ipynb`
+2. `notebooks/02_feature_engineering.ipynb`
+3. `notebooks/03_model_training.ipynb`
+4. `notebooks/04_corporate_credit.ipynb`
+
+---
+
+## Configuration
+
+Both apps are configured via environment variables (templates in `*.env.example`):
+
+| Variable | App | Default | Purpose |
+|---|---|---|---|
+| `VITE_API_URL` | frontend | `http://localhost:8000` | API base URL (baked in at build) |
+| `CORS_ORIGINS` | backend | `http://localhost:5173,...` | comma-separated allowed origins |
+| `MODELS_DIR` / `PROCESSED_DIR` | backend | repo paths | artifact locations (override in containers) |
+
+---
+
+## Testing
+
+```bash
+cd backend
+pip install -r requirements-dev.txt
+python scripts/generate_corporate_model.py   # if not already generated
+pytest -q
+```
+
+The suite covers API health, scoring correctness/bounds, request validation
+(422s), batch limits, portfolio aggregation, and the stress-test monotonicity
+invariant. Every push runs the backend tests and a frontend build via
+**GitHub Actions** (`.github/workflows/ci.yml`).
+
+---
+
+## Model Governance
+
+The corporate training script logs a full governance pass:
+
+- **Macro-F1** across all 8 rating classes (handles class imbalance)
+- **Expected Calibration Error (ECE)** + a saved reliability curve
+  (`data/processed/corporate_calibration.png`)
+- **MLflow** experiment tracking (params, metrics, artifacts) when `mlflow` is installed
+
+---
+
+## Deployment
+
+- **Hugging Face Spaces** — the whole app (API + dashboard, one URL) deploys as a
+  single free Docker Space. FastAPI serves the built React app from the same origin
+  on port 7860. See [`deploy/huggingface/DEPLOY.md`](deploy/huggingface/DEPLOY.md)
+  (one-command PowerShell script included).
+- **Docker Compose** — `docker compose up --build` runs the full stack locally.
+- **Render** — `render.yaml` is a one-click blueprint for the API (Docker) + dashboard (static).
+- Any container host works: the backend is a standard Uvicorn image; the frontend
+  builds to static files served by Nginx, or is served directly by FastAPI for
+  single-image deploys.
 
 ---
 
@@ -247,11 +326,16 @@ npm run dev
 **Backend**
 - FastAPI, Uvicorn, Pydantic v2
 - Joblib (model serialization)
+- MLflow (experiment tracking), pytest (test suite)
 
 **Frontend**
-- React 18, Vite
-- IBM Plex Mono (typography)
-- Custom dark finance theme
+- React 19, Vite
+- Inter + IBM Plex Mono (typography)
+- Custom light finance theme
+
+**Infra**
+- Docker + docker-compose, Nginx (static serving)
+- GitHub Actions CI, Render blueprint
 
 **Data**
 - Lending Club (2007–2018Q4, 2M+ loans)

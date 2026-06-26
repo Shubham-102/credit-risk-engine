@@ -1,0 +1,12 @@
+venv/
+__pycache__/
+*.pyc
+.env
+data/raw/
+data/processed/*.csv
+data/processed/*.png
+models/lgbm_model.pkl
+models/xgb_model.pkl
+models/corporate_*.pkl
+notebooks/
+.pytest_cache/

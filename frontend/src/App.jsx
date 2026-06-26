@@ -16,10 +16,12 @@ export default function App() {
   }
 
   return (
-    <div style={{ display: "flex", minHeight: "100vh", background: "#080c14", color: "#e2e8f0", fontFamily: "'IBM Plex Mono', monospace" }}>
+    <div style={{ display: "flex", minHeight: "100vh", color: "var(--text)" }}>
       <Sidebar activePage={activePage} setActivePage={setActivePage} />
-      <main style={{ flex: 1, overflowY: "auto", padding: "2rem" }}>
-        {pages[activePage]}
+      <main style={{ flex: 1, overflowY: "auto", height: "100vh" }}>
+        <div style={{ maxWidth: "1240px", margin: "0 auto", padding: "2.5rem 2.5rem 4rem" }}>
+          {pages[activePage]}
+        </div>
       </main>
     </div>
   )

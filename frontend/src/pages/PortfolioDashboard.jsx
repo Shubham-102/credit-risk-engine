@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { PageHeader, Card, SectionLabel, Button, StatCard, ErrorBox } from "../components/UI"
 
-const API = "http://localhost:8000"
+const API = import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? "http://localhost:8000" : "")
 
 const SAMPLE_PORTFOLIO = [
   { loan_amnt:10000, funded_amnt:10000, int_rate:8.5,  installment:220, term:36, annual_inc:80000, dti:12, fico_mid:740, emp_length:8, open_acc:8,  revol_bal:5000, revol_util:25, total_acc:18, delinq_2yrs:0, inq_last_6mths:0, pub_rec:0, mort_acc:2, credit_age_years:15, grade_ordinal:2, home_ownership:"MORTGAGE", verification_status:"Verified",        purpose:"debt_consolidation" },
@@ -47,7 +47,7 @@ export default function PortfolioDashboard() {
     finally { setStressLoading(false) }
   }
 
-  const BAND_COLORS = { Excellent: "#22c55e", Good: "#3b82f6", Fair: "#f59e0b", Poor: "#f97316", "Very Poor": "#ef4444" }
+  const BAND_COLORS = { Excellent: "var(--success)", Good: "var(--primary)", Fair: "var(--warning)", Poor: "var(--orange)", "Very Poor": "var(--danger)" }
 
   return (
     <div>
@@ -58,41 +58,41 @@ export default function PortfolioDashboard() {
         {/* ── Baseline ── */}
         <Card>
           <SectionLabel>SAMPLE PORTFOLIO — {SAMPLE_PORTFOLIO.length} LOANS</SectionLabel>
-          <div style={{ fontSize: "10px", color: "#475569", marginBottom: "1rem", lineHeight: 1.8 }}>
+          <div style={{ fontSize: "10px", color: "var(--muted)", marginBottom: "1rem", lineHeight: 1.8 }}>
             Mix of high/medium/low risk borrowers across different grades, purposes, and income levels.
           </div>
 
           {baseline && (
             <div style={{ marginBottom: "1rem" }}>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.5rem", marginBottom: "1rem" }}>
-                <StatCard label="AVG DEFAULT PROB"   value={`${(baseline.avg_default_prob * 100).toFixed(1)}%`} color={baseline.avg_default_prob > 0.3 ? "#ef4444" : "#22c55e"} />
-                <StatCard label="EXPECTED DEFAULTS"  value={baseline.expected_defaults} color="#f59e0b" />
-                <StatCard label="HIGH RISK LOANS"    value={baseline.high_risk_count} color="#ef4444" />
-                <StatCard label="AVG CREDIT SCORE"   value={Math.round(baseline.avg_credit_score)} color="#3b82f6" />
+                <StatCard label="AVG DEFAULT PROB"   value={`${(baseline.avg_default_prob * 100).toFixed(1)}%`} color={baseline.avg_default_prob > 0.3 ? "var(--danger)" : "var(--success)"} />
+                <StatCard label="EXPECTED DEFAULTS"  value={baseline.expected_defaults} color="var(--warning)" />
+                <StatCard label="HIGH RISK LOANS"    value={baseline.high_risk_count} color="var(--danger)" />
+                <StatCard label="AVG CREDIT SCORE"   value={Math.round(baseline.avg_credit_score)} color="var(--primary)" />
               </div>
 
               <SectionLabel>RISK BAND BREAKDOWN</SectionLabel>
               {Object.entries(baseline.risk_band_breakdown).map(([band, count]) => (
                 <div key={band} style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "8px" }}>
-                  <span style={{ fontSize: "10px", color: BAND_COLORS[band] || "#94a3b8", minWidth: "80px" }}>{band}</span>
-                  <div style={{ flex: 1, height: "4px", background: "#1e2d45", borderRadius: "2px" }}>
-                    <div style={{ width: `${(count / baseline.total_loans) * 100}%`, height: "100%", background: BAND_COLORS[band] || "#94a3b8", borderRadius: "2px" }} />
+                  <span style={{ fontSize: "10px", color: BAND_COLORS[band] || "var(--text-2)", minWidth: "80px" }}>{band}</span>
+                  <div style={{ flex: 1, height: "4px", background: "var(--border)", borderRadius: "2px" }}>
+                    <div style={{ width: `${(count / baseline.total_loans) * 100}%`, height: "100%", background: BAND_COLORS[band] || "var(--text-2)", borderRadius: "2px" }} />
                   </div>
-                  <span style={{ fontSize: "10px", color: "#475569" }}>{count}/{baseline.total_loans}</span>
+                  <span style={{ fontSize: "10px", color: "var(--muted)" }}>{count}/{baseline.total_loans}</span>
                 </div>
               ))}
 
               <SectionLabel style={{ marginTop: "1rem" }}>INDIVIDUAL LOAN SCORES</SectionLabel>
               {baseline.individual_results.map((r, i) => (
-                <div key={i} style={{ display: "flex", alignItems: "center", gap: "8px", padding: "6px 0", borderBottom: "1px solid #1e2d45" }}>
-                  <span style={{ fontSize: "10px", color: "#475569", minWidth: "50px" }}>LOAN {i+1}</span>
-                  <div style={{ flex: 1, height: "4px", background: "#1e2d45", borderRadius: "2px" }}>
-                    <div style={{ width: `${r.default_probability * 100}%`, height: "100%", background: r.default_probability > 0.5 ? "#ef4444" : r.default_probability > 0.3 ? "#f59e0b" : "#22c55e", borderRadius: "2px" }} />
+                <div key={i} style={{ display: "flex", alignItems: "center", gap: "8px", padding: "6px 0", borderBottom: "1px solid var(--border)" }}>
+                  <span style={{ fontSize: "10px", color: "var(--muted)", minWidth: "50px" }}>LOAN {i+1}</span>
+                  <div style={{ flex: 1, height: "4px", background: "var(--border)", borderRadius: "2px" }}>
+                    <div style={{ width: `${r.default_probability * 100}%`, height: "100%", background: r.default_probability > 0.5 ? "var(--danger)" : r.default_probability > 0.3 ? "var(--warning)" : "var(--success)", borderRadius: "2px" }} />
                   </div>
-                  <span style={{ fontSize: "10px", minWidth: "40px", textAlign: "right", color: r.default_probability > 0.5 ? "#ef4444" : "#22c55e" }}>
+                  <span style={{ fontSize: "10px", minWidth: "40px", textAlign: "right", color: r.default_probability > 0.5 ? "var(--danger)" : "var(--success)" }}>
                     {(r.default_probability * 100).toFixed(0)}%
                   </span>
-                  <span style={{ fontSize: "10px", color: "#475569", minWidth: "55px" }}>{r.risk_band}</span>
+                  <span style={{ fontSize: "10px", color: "var(--muted)", minWidth: "55px" }}>{r.risk_band}</span>
                 </div>
               ))}
             </div>
@@ -107,68 +107,68 @@ export default function PortfolioDashboard() {
         {/* ── Stress test ── */}
         <Card>
           <SectionLabel>MACRO STRESS TEST SIMULATOR</SectionLabel>
-          <div style={{ fontSize: "10px", color: "#475569", marginBottom: "1.5rem", lineHeight: 1.8 }}>
+          <div style={{ fontSize: "10px", color: "var(--muted)", marginBottom: "1.5rem", lineHeight: 1.8 }}>
             Simulate macro shock scenarios and measure portfolio impact. Aligned with Basel III stress testing requirements.
           </div>
 
           <div style={{ marginBottom: "1.5rem" }}>
             <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "6px" }}>
-              <span style={{ fontSize: "10px", color: "#64748b" }}>INTEREST RATE SHOCK</span>
-              <span style={{ fontSize: "11px", color: "#3b82f6", fontWeight: 700 }}>+{rateShock * 100}bps</span>
+              <span style={{ fontSize: "10px", color: "var(--muted)" }}>INTEREST RATE SHOCK</span>
+              <span style={{ fontSize: "11px", color: "var(--primary)", fontWeight: 700 }}>+{rateShock * 100}bps</span>
             </div>
             <input type="range" min={0} max={8} step={0.5} value={rateShock}
               onChange={e => setRateShock(+e.target.value)}
-              style={{ width: "100%", accentColor: "#3b82f6", marginBottom: "4px" }} />
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: "9px", color: "#334155" }}>
+              style={{ width: "100%", accentColor: "var(--primary)", marginBottom: "4px" }} />
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: "9px", color: "var(--faint)" }}>
               <span>0bps</span><span>+400bps</span><span>+800bps</span>
             </div>
           </div>
 
           <div style={{ marginBottom: "1.5rem" }}>
             <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "6px" }}>
-              <span style={{ fontSize: "10px", color: "#64748b" }}>UNEMPLOYMENT SHOCK</span>
-              <span style={{ fontSize: "11px", color: "#f59e0b", fontWeight: 700 }}>+{unempShock}%</span>
+              <span style={{ fontSize: "10px", color: "var(--muted)" }}>UNEMPLOYMENT SHOCK</span>
+              <span style={{ fontSize: "11px", color: "var(--warning)", fontWeight: 700 }}>+{unempShock}%</span>
             </div>
             <input type="range" min={0} max={15} step={0.5} value={unempShock}
               onChange={e => setUnempShock(+e.target.value)}
-              style={{ width: "100%", accentColor: "#f59e0b", marginBottom: "4px" }} />
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: "9px", color: "#334155" }}>
+              style={{ width: "100%", accentColor: "var(--warning)", marginBottom: "4px" }} />
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: "9px", color: "var(--faint)" }}>
               <span>0%</span><span>+7.5%</span><span>+15%</span>
             </div>
           </div>
 
           {stressed && (
             <div style={{ marginBottom: "1.5rem" }}>
-              <div style={{ background: "#080c14", border: "1px solid #1e2d45", borderRadius: "6px", padding: "1rem", marginBottom: "1rem" }}>
-                <div style={{ fontSize: "10px", color: "#475569", marginBottom: "0.75rem" }}>SCENARIO: +{rateShock*100}bps RATES · +{unempShock}% UNEMPLOYMENT</div>
+              <div style={{ background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "6px", padding: "1rem", marginBottom: "1rem" }}>
+                <div style={{ fontSize: "10px", color: "var(--muted)", marginBottom: "0.75rem" }}>SCENARIO: +{rateShock*100}bps RATES · +{unempShock}% UNEMPLOYMENT</div>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.5rem" }}>
                   <div>
-                    <div style={{ fontSize: "9px", color: "#475569" }}>BASELINE AVG PROB</div>
-                    <div style={{ fontSize: "18px", fontWeight: 700, color: "#22c55e" }}>{(stressed.baseline.avg_default_prob * 100).toFixed(1)}%</div>
+                    <div style={{ fontSize: "9px", color: "var(--muted)" }}>BASELINE AVG PROB</div>
+                    <div style={{ fontSize: "18px", fontWeight: 700, color: "var(--success)" }}>{(stressed.baseline.avg_default_prob * 100).toFixed(1)}%</div>
                   </div>
                   <div>
-                    <div style={{ fontSize: "9px", color: "#475569" }}>STRESSED AVG PROB</div>
-                    <div style={{ fontSize: "18px", fontWeight: 700, color: "#ef4444" }}>{(stressed.stressed.avg_default_prob * 100).toFixed(1)}%</div>
+                    <div style={{ fontSize: "9px", color: "var(--muted)" }}>STRESSED AVG PROB</div>
+                    <div style={{ fontSize: "18px", fontWeight: 700, color: "var(--danger)" }}>{(stressed.stressed.avg_default_prob * 100).toFixed(1)}%</div>
                   </div>
                 </div>
               </div>
 
               <div style={{ padding: "10px 14px", borderRadius: "4px", marginBottom: "1rem",
-                background: stressed.impact.risk_assessment === "High Impact" ? "#1c0a0a" : stressed.impact.risk_assessment === "Moderate Impact" ? "#1c1400" : "#0a1c0a",
-                border: `1px solid ${stressed.impact.risk_assessment === "High Impact" ? "#7f1d1d" : stressed.impact.risk_assessment === "Moderate Impact" ? "#78350f" : "#14532d"}`
+                background: stressed.impact.risk_assessment === "High Impact" ? "var(--danger-soft)" : stressed.impact.risk_assessment === "Moderate Impact" ? "var(--warning-soft)" : "var(--success-soft)",
+                border: `1px solid ${stressed.impact.risk_assessment === "High Impact" ? "#fca5a5" : stressed.impact.risk_assessment === "Moderate Impact" ? "#fcd34d" : "#86efac"}`
               }}>
-                <div style={{ fontSize: "10px", color: "#475569", marginBottom: "4px" }}>RISK ASSESSMENT</div>
-                <div style={{ fontSize: "13px", fontWeight: 700, color: stressed.impact.risk_assessment === "High Impact" ? "#ef4444" : stressed.impact.risk_assessment === "Moderate Impact" ? "#f59e0b" : "#22c55e" }}>
+                <div style={{ fontSize: "10px", color: "var(--muted)", marginBottom: "4px" }}>RISK ASSESSMENT</div>
+                <div style={{ fontSize: "13px", fontWeight: 700, color: stressed.impact.risk_assessment === "High Impact" ? "var(--danger)" : stressed.impact.risk_assessment === "Moderate Impact" ? "var(--warning)" : "var(--success)" }}>
                   {stressed.impact.risk_assessment}
                 </div>
-                <div style={{ fontSize: "11px", color: "#94a3b8", marginTop: "4px" }}>
+                <div style={{ fontSize: "11px", color: "var(--text-2)", marginTop: "4px" }}>
                   Δ Default Probability: {stressed.impact.delta_pct}
                 </div>
               </div>
 
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.5rem" }}>
-                <StatCard label="STRESSED DEFAULTS" value={stressed.stressed.expected_defaults} color="#ef4444" sub="expected" />
-                <StatCard label="HIGH RISK LOANS"   value={stressed.stressed.high_risk_count}   color="#f59e0b" sub="above 50% prob" />
+                <StatCard label="STRESSED DEFAULTS" value={stressed.stressed.expected_defaults} color="var(--danger)" sub="expected" />
+                <StatCard label="HIGH RISK LOANS"   value={stressed.stressed.high_risk_count}   color="var(--warning)" sub="above 50% prob" />
               </div>
             </div>
           )}
@@ -178,7 +178,7 @@ export default function PortfolioDashboard() {
             disabled={!baseline}>
             RUN STRESS TEST →
           </Button>
-          {!baseline && <div style={{ fontSize: "10px", color: "#334155", marginTop: "6px", textAlign: "center" }}>Run portfolio analysis first</div>}
+          {!baseline && <div style={{ fontSize: "10px", color: "var(--faint)", marginTop: "6px", textAlign: "center" }}>Run portfolio analysis first</div>}
         </Card>
       </div>
     </div>

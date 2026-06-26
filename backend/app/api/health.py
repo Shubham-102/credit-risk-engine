@@ -3,10 +3,6 @@ from datetime import datetime
 
 router = APIRouter()
 
-@router.get("/")
-def root():
-    return {"message": "Credit Risk Engine API is running"}
-
 @router.get("/health")
 def health(request: Request):
     meta = request.app.state.models.model_meta

@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { PageHeader, Card, SectionLabel, Field, Input, Select, Button, StatCard, RatingBadge, SHAPFactors, ErrorBox } from "../components/UI"
 
-const API = "http://localhost:8000"
+const API = import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? "http://localhost:8000" : "")
 
 const DEFAULTS = {
   company_name: "Acme Manufacturing",
@@ -13,11 +13,11 @@ const DEFAULTS = {
   log_total_assets: 9.5, years_in_business: 35, sector: "Industrials",
 }
 
-const ZONE_COLORS = { Safe: "#22c55e", Grey: "#f59e0b", Distress: "#ef4444" }
+const ZONE_COLORS = { Safe: "var(--success)", Grey: "var(--warning)", Distress: "var(--danger)" }
 const RATING_COLORS = {
-  AAA: "#22c55e", AA: "#4ade80", A: "#86efac",
-  BBB: "#3b82f6", BB: "#f59e0b", B: "#f97316",
-  CCC: "#ef4444", D: "#991b1b"
+  AAA: "var(--success)", AA: "#16a34a", A: "#22c55e",
+  BBB: "var(--primary)", BB: "var(--warning)", B: "var(--orange)",
+  CCC: "var(--danger)", D: "#991b1b"
 }
 
 export default function CorporateRating() {
@@ -69,7 +69,7 @@ export default function CorporateRating() {
           </Field>
 
           <SectionLabel style={{ marginTop: "1rem" }}>ALTMAN Z-SCORE INPUTS</SectionLabel>
-          <div style={{ background: "#080c14", border: "1px solid #1e3a5f", borderRadius: "4px", padding: "10px", marginBottom: "1rem", fontSize: "10px", color: "#475569", lineHeight: 1.8 }}>
+          <div style={{ background: "var(--surface-2)", border: "1px solid var(--border-accent)", borderRadius: "4px", padding: "10px", marginBottom: "1rem", fontSize: "10px", color: "var(--muted)", lineHeight: 1.8 }}>
             Z = 1.2×X1 + 1.4×X2 + 3.3×X3 + 0.6×X4 + 1.0×X5<br/>
             Safe: Z&gt;2.99 &nbsp;|&nbsp; Grey: 1.81–2.99 &nbsp;|&nbsp; Distress: Z&lt;1.81
           </div>
@@ -112,20 +112,20 @@ export default function CorporateRating() {
                   <RatingBadge rating={result.rating} />
                   <div style={{ flex: 1 }}>
                     <div style={{ marginBottom: "8px" }}>
-                      <span style={{ fontSize: "10px", color: "#475569" }}>INVESTMENT GRADE: </span>
-                      <span style={{ fontSize: "11px", color: result.investment_grade ? "#22c55e" : "#ef4444", fontWeight: 700 }}>
+                      <span style={{ fontSize: "10px", color: "var(--muted)" }}>INVESTMENT GRADE: </span>
+                      <span style={{ fontSize: "11px", color: result.investment_grade ? "var(--success)" : "var(--danger)", fontWeight: 700 }}>
                         {result.investment_grade ? "YES" : "NO"}
                       </span>
                     </div>
                     <div style={{ marginBottom: "8px" }}>
-                      <span style={{ fontSize: "10px", color: "#475569" }}>ALTMAN ZONE: </span>
+                      <span style={{ fontSize: "10px", color: "var(--muted)" }}>ALTMAN ZONE: </span>
                       <span style={{ fontSize: "11px", color: ZONE_COLORS[result.altman_zone], fontWeight: 700 }}>
                         {result.altman_zone.toUpperCase()} (Z={result.altman_z})
                       </span>
                     </div>
                     <div>
-                      <span style={{ fontSize: "10px", color: "#475569" }}>CONFIDENCE: </span>
-                      <span style={{ fontSize: "11px", color: "#94a3b8" }}>{(result.confidence * 100).toFixed(1)}%</span>
+                      <span style={{ fontSize: "10px", color: "var(--muted)" }}>CONFIDENCE: </span>
+                      <span style={{ fontSize: "11px", color: "var(--text-2)" }}>{(result.confidence * 100).toFixed(1)}%</span>
                     </div>
                   </div>
                 </div>
@@ -136,7 +136,7 @@ export default function CorporateRating() {
                   sub={result.altman_zone}
                   color={ZONE_COLORS[result.altman_zone]} />
                 <StatCard label="DISTRESS PROB" value={`${(result.distress_prob * 100).toFixed(1)}%`}
-                  color={result.distress_prob > 0.3 ? "#ef4444" : "#22c55e"} />
+                  color={result.distress_prob > 0.3 ? "var(--danger)" : "var(--success)"} />
               </div>
 
               <Card>
@@ -144,10 +144,10 @@ export default function CorporateRating() {
                 {Object.entries(result.rating_proba).map(([r, p]) => (
                   <div key={r} style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "6px" }}>
                     <span style={{ fontSize: "10px", color: RATING_COLORS[r], minWidth: "32px", fontWeight: 700 }}>{r}</span>
-                    <div style={{ flex: 1, height: "4px", background: "#1e2d45", borderRadius: "2px" }}>
+                    <div style={{ flex: 1, height: "4px", background: "var(--border)", borderRadius: "2px" }}>
                       <div style={{ width: `${p * 100}%`, height: "100%", background: RATING_COLORS[r], borderRadius: "2px" }} />
                     </div>
-                    <span style={{ fontSize: "10px", color: "#475569", minWidth: "36px", textAlign: "right" }}>{(p * 100).toFixed(1)}%</span>
+                    <span style={{ fontSize: "10px", color: "var(--muted)", minWidth: "36px", textAlign: "right" }}>{(p * 100).toFixed(1)}%</span>
                   </div>
                 ))}
               </Card>
@@ -160,7 +160,7 @@ export default function CorporateRating() {
           ) : (
             <Card style={{ display: "flex", alignItems: "center", justifyContent: "center", minHeight: "400px", flexDirection: "column", gap: "1rem" }}>
               <div style={{ fontSize: "40px", opacity: 0.2 }}>◈</div>
-              <div style={{ fontSize: "11px", color: "#334155", textAlign: "center" }}>
+              <div style={{ fontSize: "11px", color: "var(--faint)", textAlign: "center" }}>
                 Enter company financials and run<br />the rating model to see results
               </div>
             </Card>

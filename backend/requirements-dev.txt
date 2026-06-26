@@ -1,0 +1,5 @@
+-r requirements.txt
+pytest==8.2.0
+httpx==0.27.0
+# Experiment tracking for the model-governance workflow (optional at API runtime)
+mlflow==2.13.0

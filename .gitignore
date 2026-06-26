@@ -2,19 +2,33 @@
 venv/
 __pycache__/
 *.pyc
-*.pkl
-*.joblib
 .env
 
-# Data — too large for GitHub
+# Model artifacts — ignore by default, but commit the consumer model so the API
+# runs on a fresh clone (its source data is too large to ship; the corporate
+# model is regenerated via scripts/generate_corporate_model.py).
+*.pkl
+*.joblib
+!backend/models/best_model.pkl
+!backend/models/shap_explainer.pkl
+!backend/models/model_meta.pkl
+
+# Data — raw + processed are too large for GitHub
 backend/data/raw/
-backend/data/processed/
+backend/data/processed/*
+!backend/data/processed/scaler.pkl
+!backend/data/processed/feature_names.pkl
+!backend/data/processed/col_info.pkl
 *.csv
 
 # Frontend
 frontend/node_modules/
 frontend/dist/
+backend/static/
 
 # Misc
 .DS_Store
 mlflow_runs/
+mlruns/
+.pytest_cache/
+.claude/

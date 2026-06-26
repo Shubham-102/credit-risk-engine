@@ -1,5 +1,12 @@
 from pydantic import BaseModel, Field
-from typing import Optional, List, Dict
+from typing import Optional, List, Dict, Literal
+
+# Sectors the corporate model was trained on. ConsumerDiscretionary is the
+# reference category (all sector dummies = 0) dropped during one-hot encoding.
+Sector = Literal[
+    "Technology", "Healthcare", "Financials", "Industrials",
+    "Energy", "ConsumerDiscretionary", "Utilities",
+]
 
 # ── Individual loan input ──────────────────────────────────────────────────────
 class IndividualLoanInput(BaseModel):
@@ -76,7 +83,7 @@ class CorporateInput(BaseModel):
     gross_margin:             float = Field(0.40, example=0.40)
     log_total_assets:         float = Field(8.0,  example=8.0)
     years_in_business:        float = Field(20.0, example=20)
-    sector:                   Optional[str] = Field("Technology", example="Technology")
+    sector:                   Sector = Field("Technology", example="Technology")
 
     def to_feature_dict(self) -> dict:
         d = self.model_dump()
@@ -103,7 +110,7 @@ class IndividualScoreResponse(BaseModel):
     prediction_label:    str
     credit_score:        int
     risk_band:           str
-    top_factors:         List[Dict]
+    top_factors:         List[SHAPFactor]
     model:               str
     model_auc:           float
 
@@ -116,7 +123,7 @@ class CorporateScoreResponse(BaseModel):
     investment_grade: bool
     confidence:       float
     rating_proba:     Dict[str, float]
-    top_factors:      List[Dict]
+    top_factors:      List[SHAPFactor]
 
 class PortfolioResponse(BaseModel):
     total_loans:         int

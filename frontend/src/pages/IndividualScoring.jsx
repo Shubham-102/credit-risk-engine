@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { PageHeader, Card, SectionLabel, Field, Input, Select, Button, RiskGauge, CreditScoreBar, SHAPFactors, StatCard, ErrorBox } from "../components/UI"
 
-const API = "http://localhost:8000"
+const API = import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? "http://localhost:8000" : "")
 
 const DEFAULTS = {
   loan_amnt: 15000, funded_amnt: 15000, int_rate: 12.5,
@@ -130,11 +130,11 @@ export default function IndividualScoring() {
                   <RiskGauge probability={result.default_probability} />
                   <div style={{ flex: 1 }}>
                     <CreditScoreBar score={result.credit_score} />
-                    <div style={{ marginTop: "1rem", padding: "10px", background: "#080c14", borderRadius: "4px", border: "1px solid #1e2d45", textAlign: "center" }}>
-                      <div style={{ fontSize: "10px", color: "#475569", marginBottom: "4px" }}>PREDICTION</div>
+                    <div style={{ marginTop: "1rem", padding: "10px", background: "var(--surface-2)", borderRadius: "4px", border: "1px solid var(--border)", textAlign: "center" }}>
+                      <div style={{ fontSize: "10px", color: "var(--muted)", marginBottom: "4px" }}>PREDICTION</div>
                       <div style={{
                         fontSize: "14px", fontWeight: 700, letterSpacing: "0.1em",
-                        color: result.prediction === 1 ? "#ef4444" : "#22c55e"
+                        color: result.prediction === 1 ? "var(--danger)" : "var(--success)"
                       }}>
                         {result.prediction_label.toUpperCase()}
                       </div>
@@ -144,16 +144,16 @@ export default function IndividualScoring() {
               </Card>
 
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "0.75rem" }}>
-                <StatCard label="DEFAULT PROB" value={`${(result.default_probability * 100).toFixed(1)}%`} color={result.default_probability > 0.5 ? "#ef4444" : "#22c55e"} />
-                <StatCard label="CREDIT SCORE" value={result.credit_score} color="#3b82f6" />
-                <StatCard label="MODEL AUC" value={result.model_auc} sub={result.model} color="#94a3b8" />
+                <StatCard label="DEFAULT PROB" value={`${(result.default_probability * 100).toFixed(1)}%`} color={result.default_probability > 0.5 ? "var(--danger)" : "var(--success)"} />
+                <StatCard label="CREDIT SCORE" value={result.credit_score} color="var(--primary)" />
+                <StatCard label="MODEL AUC" value={result.model_auc} sub={result.model} color="var(--text-2)" />
               </div>
 
               <Card>
                 <SectionLabel>SHAP FEATURE ATTRIBUTION</SectionLabel>
-                <div style={{ fontSize: "10px", color: "#334155", marginBottom: "12px" }}>
-                  <span style={{ color: "#ef4444" }}>■</span> increases default risk &nbsp;
-                  <span style={{ color: "#22c55e" }}>■</span> decreases default risk
+                <div style={{ fontSize: "10px", color: "var(--faint)", marginBottom: "12px" }}>
+                  <span style={{ color: "var(--danger)" }}>■</span> increases default risk &nbsp;
+                  <span style={{ color: "var(--success)" }}>■</span> decreases default risk
                 </div>
                 <SHAPFactors factors={result.top_factors} />
               </Card>
@@ -161,7 +161,7 @@ export default function IndividualScoring() {
           ) : (
             <Card style={{ display: "flex", alignItems: "center", justifyContent: "center", minHeight: "400px", flexDirection: "column", gap: "1rem" }}>
               <div style={{ fontSize: "40px", opacity: 0.2 }}>⬡</div>
-              <div style={{ fontSize: "11px", color: "#334155", textAlign: "center" }}>
+              <div style={{ fontSize: "11px", color: "var(--faint)", textAlign: "center" }}>
                 Fill in the loan details and run<br />the credit assessment to see results
               </div>
             </Card>

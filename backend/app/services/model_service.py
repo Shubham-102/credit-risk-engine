@@ -1,10 +1,11 @@
 import joblib
 import numpy as np
 import pandas as pd
-from pathlib import Path
 
-MODELS_DIR    = Path(__file__).resolve().parents[2] / "models"
-PROCESSED_DIR = Path(__file__).resolve().parents[2] / "data" / "processed"
+from app.config import settings
+
+MODELS_DIR    = settings.MODELS_DIR
+PROCESSED_DIR = settings.PROCESSED_DIR
 
 class ModelService:
     def __init__(self):

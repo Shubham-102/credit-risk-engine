@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react"
 import { PageHeader, Card, SectionLabel, StatCard } from "../components/UI"
 
-const API = "http://localhost:8000"
+const API = import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? "http://localhost:8000" : "")
 
 export default function ModelMetrics() {
   const [health, setHealth] = useState(null)
@@ -59,16 +59,16 @@ export default function ModelMetrics() {
       {health && (
         <Card style={{ marginBottom: "1.5rem", display: "flex", gap: "2rem", alignItems: "center" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-            <div style={{ width: "8px", height: "8px", borderRadius: "50%", background: "#22c55e" }} />
-            <span style={{ fontSize: "11px", color: "#22c55e" }}>API LIVE</span>
+            <div style={{ width: "8px", height: "8px", borderRadius: "50%", background: "var(--success)" }} />
+            <span style={{ fontSize: "11px", color: "var(--success)" }}>API LIVE</span>
           </div>
-          <div style={{ fontSize: "10px", color: "#475569" }}>
+          <div style={{ fontSize: "10px", color: "var(--muted)" }}>
             Consumer: {health.models.consumer.name} · AUC {health.models.consumer.auc}
           </div>
-          <div style={{ fontSize: "10px", color: "#475569" }}>
+          <div style={{ fontSize: "10px", color: "var(--muted)" }}>
             Corporate: {health.models.corporate.name} · Accuracy {(health.models.corporate.exact_accuracy * 100).toFixed(1)}%
           </div>
-          <div style={{ fontSize: "10px", color: "#334155", marginLeft: "auto" }}>{health.timestamp?.slice(0, 19)} UTC</div>
+          <div style={{ fontSize: "10px", color: "var(--faint)", marginLeft: "auto" }}>{health.timestamp?.slice(0, 19)} UTC</div>
         </Card>
       )}
 
@@ -93,14 +93,14 @@ export default function ModelMetrics() {
           {FEATURES_HIGHLIGHT.map((f, i) => (
             <div key={i} style={{ marginBottom: "12px" }}>
               <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "4px" }}>
-                <span style={{ fontSize: "11px", color: "#94a3b8", fontFamily: "'IBM Plex Mono', monospace" }}>{f.name}</span>
-                <span style={{ fontSize: "10px", color: "#475569" }}>{f.note}</span>
+                <span style={{ fontSize: "11px", color: "var(--text-2)", fontFamily: "'IBM Plex Mono', monospace" }}>{f.name}</span>
+                <span style={{ fontSize: "10px", color: "var(--muted)" }}>{f.note}</span>
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                <div style={{ flex: 1, height: "4px", background: "#1e2d45", borderRadius: "2px" }}>
-                  <div style={{ width: `${f.importance}%`, height: "100%", background: "#3b82f6", borderRadius: "2px", transition: "width 0.4s ease" }} />
+                <div style={{ flex: 1, height: "4px", background: "var(--border)", borderRadius: "2px" }}>
+                  <div style={{ width: `${f.importance}%`, height: "100%", background: "var(--primary)", borderRadius: "2px", transition: "width 0.4s ease" }} />
                 </div>
-                <span style={{ fontSize: "10px", color: "#3b82f6", minWidth: "30px" }}>{f.importance}</span>
+                <span style={{ fontSize: "10px", color: "var(--primary)", minWidth: "30px" }}>{f.importance}</span>
               </div>
             </div>
           ))}
@@ -109,21 +109,21 @@ export default function ModelMetrics() {
         <Card>
           <SectionLabel>ML PIPELINE — 6 PHASES</SectionLabel>
           {PIPELINE.map((p, i) => (
-            <div key={i} style={{ display: "flex", gap: "12px", padding: "10px 0", borderBottom: i < PIPELINE.length - 1 ? "1px solid #1e2d45" : "none" }}>
-              <div style={{ fontSize: "10px", color: "#1d4ed8", fontWeight: 700, minWidth: "24px", paddingTop: "1px" }}>{p.phase}</div>
+            <div key={i} style={{ display: "flex", gap: "12px", padding: "10px 0", borderBottom: i < PIPELINE.length - 1 ? "1px solid var(--border)" : "none" }}>
+              <div style={{ fontSize: "10px", color: "var(--primary-strong)", fontWeight: 700, minWidth: "24px", paddingTop: "1px" }}>{p.phase}</div>
               <div>
-                <div style={{ fontSize: "12px", color: "#e2e8f0", fontWeight: 600, marginBottom: "2px" }}>{p.name}</div>
-                <div style={{ fontSize: "10px", color: "#475569" }}>{p.detail}</div>
+                <div style={{ fontSize: "12px", color: "var(--text)", fontWeight: 600, marginBottom: "2px" }}>{p.name}</div>
+                <div style={{ fontSize: "10px", color: "var(--muted)" }}>{p.detail}</div>
               </div>
               <div style={{ marginLeft: "auto" }}>
-                <div style={{ width: "6px", height: "6px", borderRadius: "50%", background: "#22c55e", marginTop: "4px" }} />
+                <div style={{ width: "6px", height: "6px", borderRadius: "50%", background: "var(--success)", marginTop: "4px" }} />
               </div>
             </div>
           ))}
 
-          <div style={{ marginTop: "1rem", padding: "10px", background: "#080c14", border: "1px solid #1e3a5f", borderRadius: "4px" }}>
-            <div style={{ fontSize: "10px", color: "#3b82f6", marginBottom: "6px", letterSpacing: "0.1em" }}>TECH STACK</div>
-            <div style={{ fontSize: "10px", color: "#475569", lineHeight: 2 }}>
+          <div style={{ marginTop: "1rem", padding: "10px", background: "var(--surface-2)", border: "1px solid var(--border-accent)", borderRadius: "4px" }}>
+            <div style={{ fontSize: "10px", color: "var(--primary)", marginBottom: "6px", letterSpacing: "0.1em" }}>TECH STACK</div>
+            <div style={{ fontSize: "10px", color: "var(--muted)", lineHeight: 2 }}>
               Python 3.11 · FastAPI · LightGBM · XGBoost · SHAP<br/>
               scikit-learn · imbalanced-learn · pandas · numpy<br/>
               React · Vite · IBM Plex Mono<br/>
