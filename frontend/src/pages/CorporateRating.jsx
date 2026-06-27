@@ -52,7 +52,7 @@ export default function CorporateRating() {
 
   return (
     <div>
-      <PageHeader title="Corporate Credit Rating" subtitle="ALTMAN Z-SCORE · RANDOMFOREST · S&P-ALIGNED" />
+      <PageHeader title="Corporate Credit Rating" subtitle="ALTMAN Z-SCORE · RANDOMFOREST · SYNTHETIC DEMO" />
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1.5rem" }}>
 

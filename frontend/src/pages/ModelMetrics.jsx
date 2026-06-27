@@ -11,34 +11,34 @@ export default function ModelMetrics() {
   }, [])
 
   const CONSUMER_METRICS = [
-    { label: "MODEL",            value: "LightGBM",    sub: "GPU-accelerated" },
-    { label: "AUC-ROC",         value: "0.7425",      sub: "vs 0.7170 baseline" },
-    { label: "BASELINE (LR)",   value: "0.7170",      sub: "logistic regression" },
-    { label: "IMPROVEMENT",     value: "+3.6%",       sub: "relative gain" },
-    { label: "TRAINING ROWS",   value: "225,586",     sub: "after SMOTE" },
-    { label: "TEST ROWS",       value: "35,374",      sub: "real-world dist." },
+    { label: "MODEL",            value: "LightGBM",    sub: "out-of-time" },
+    { label: "AUC-ROC",         value: "0.686",       sub: "out-of-time test" },
+    { label: "BASELINE (LR)",   value: "0.660",       sub: "logistic regression" },
+    { label: "IMPROVEMENT",     value: "+3.9%",       sub: "relative gain" },
+    { label: "TRAINING ROWS",   value: "400,572",     sub: "after SMOTE" },
+    { label: "TEST ROWS",       value: "280,245",     sub: "newer vintages" },
     { label: "FEATURES",        value: "39",          sub: "engineered" },
-    { label: "DEFAULT RATE",    value: "20.28%",      sub: "test set" },
+    { label: "DEFAULT RATE",    value: "21.23%",      sub: "full population" },
   ]
 
   const CORPORATE_METRICS = [
     { label: "MODEL",           value: "RandomForest", sub: "300 estimators" },
-    { label: "EXACT ACCURACY",  value: "67.20%",      sub: "8-class rating" },
-    { label: "WITHIN 1 NOTCH",  value: "94.90%",      sub: "±1 grade tolerance" },
+    { label: "EXACT ACCURACY",  value: "67.20%",      sub: "synthetic demo" },
+    { label: "WITHIN 1 NOTCH",  value: "94.90%",      sub: "synthetic demo" },
     { label: "RATING CLASSES",  value: "8",           sub: "AAA → D" },
-    { label: "TRAINING ROWS",   value: "4,000",       sub: "with sector noise" },
+    { label: "TRAINING ROWS",   value: "4,000",       sub: "synthetic data" },
     { label: "FEATURES",        value: "23",          sub: "incl. Altman Z" },
-    { label: "BEST CLASS (F1)", value: "0.88",        sub: "D (distress)" },
-    { label: "IG CUTOFF",       value: "BBB",         sub: "S&P-aligned" },
+    { label: "MACRO F1",        value: "0.63",        sub: "8-class" },
+    { label: "IG CUTOFF",       value: "BBB",         sub: "S&P scale" },
   ]
 
   const PIPELINE = [
-    { phase: "01", name: "EDA",                  detail: "176k loans · 151 columns · target engineering" },
-    { phase: "02", name: "Feature Engineering",  detail: "39 features · SMOTE · StandardScaler · no leakage" },
-    { phase: "03", name: "Consumer ML Model",    detail: "LR baseline → XGBoost → LightGBM GPU · SHAP" },
-    { phase: "04", name: "Corporate Rating",     detail: "Altman Z-Score · RandomForest · S&P-aligned" },
+    { phase: "01", name: "EDA",                  detail: "1.37M loans · target engineering" },
+    { phase: "02", name: "Feature Engineering",  detail: "39 features · out-of-time split · SMOTE · no leakage" },
+    { phase: "03", name: "Consumer ML Model",    detail: "LR baseline → XGBoost → LightGBM · SHAP" },
+    { phase: "04", name: "Corporate Rating",     detail: "Altman Z-Score · RandomForest · synthetic demo" },
     { phase: "05", name: "FastAPI Backend",      detail: "4 endpoints · SHAP per request · stress testing" },
-    { phase: "06", name: "React Dashboard",      detail: "Dark finance theme · live scoring · portfolio UI" },
+    { phase: "06", name: "React Dashboard",      detail: "Light finance theme · live scoring · portfolio UI" },
   ]
 
   const FEATURES_HIGHLIGHT = [
@@ -54,7 +54,7 @@ export default function ModelMetrics() {
 
   return (
     <div>
-      <PageHeader title="Model Performance Metrics" subtitle="LIGHTGBM · RANDOMFOREST · SHAP · SMOTE · CUDA" />
+      <PageHeader title="Model Performance Metrics" subtitle="LIGHTGBM · RANDOMFOREST · SHAP · SMOTE · OUT-OF-TIME" />
 
       {health && (
         <Card style={{ marginBottom: "1.5rem", display: "flex", gap: "2rem", alignItems: "center" }}>
@@ -80,7 +80,7 @@ export default function ModelMetrics() {
           </div>
         </Card>
         <Card>
-          <SectionLabel>CORPORATE MODEL — RANDOMFOREST</SectionLabel>
+          <SectionLabel>CORPORATE MODEL — RANDOMFOREST (SYNTHETIC DEMO)</SectionLabel>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.5rem" }}>
             {CORPORATE_METRICS.map(m => <StatCard key={m.label} label={m.label} value={m.value} sub={m.sub} />)}
           </div>
@@ -126,8 +126,8 @@ export default function ModelMetrics() {
             <div style={{ fontSize: "10px", color: "var(--muted)", lineHeight: 2 }}>
               Python 3.11 · FastAPI · LightGBM · XGBoost · SHAP<br/>
               scikit-learn · imbalanced-learn · pandas · numpy<br/>
-              React · Vite · IBM Plex Mono<br/>
-              NVIDIA CUDA · Altman Z-Score · Basel III aligned
+              React · Vite · Inter · IBM Plex Mono<br/>
+              Altman Z-Score · out-of-time validation · MLflow
             </div>
           </div>
         </Card>

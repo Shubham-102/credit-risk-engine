@@ -17,9 +17,9 @@ A full-stack ML platform for credit risk assessment individual loan default pred
 
 This project implements an end-to-end credit risk platform covering two distinct scoring domains:
 
-**Consumer Credit** — predicts loan default probability for individual borrowers using 176,000+ real Lending Club records. Features SMOTE class balancing, 39 engineered features, and per-prediction SHAP explanations aligned with regulatory explainability requirements.
+**Consumer Credit** — predicts loan default probability for individual borrowers using 1.3M+ real Lending Club loans. Uses an **out-of-time validation split** (train on older vintages, test on newer — no temporal leakage), SMOTE class balancing, 39 engineered features, and per-prediction SHAP explanations for auditable decisions.
 
-**Corporate Credit** — rates companies on an S&P-style AAA→D scale using Altman Z-Score (1968) combined with a RandomForest classifier trained on 17 financial ratios with realistic sector-specific distortions for Utilities, Financials, and Technology.
+**Corporate Credit** *(synthetic demonstration)* — an end-to-end rating pipeline (Altman Z-Score + RandomForest, AAA→D) built on **synthetically generated** financials. It showcases the modeling and serving workflow; the metrics reflect the pipeline, not validated predictive skill (see the note in [ML Pipeline](#ml-pipeline)).
 
 Both models are exposed via a FastAPI REST backend with a clean, light-themed React dashboard for live scoring, portfolio analysis, and macro stress testing.
 
@@ -29,10 +29,15 @@ Both models are exposed via a FastAPI REST backend with a clean, light-themed Re
 
 | Model | Metric | Score | Baseline |
 |---|---|---|---|
-| LightGBM (Consumer) | AUC-ROC | **0.7425** | 0.7170 (Logistic Regression) |
-| LightGBM (Consumer) | Improvement | **+3.6% relative** | — |
-| RandomForest (Corporate) | Exact Accuracy | **67.2%** | 8-class rating problem |
-| RandomForest (Corporate) | Within 1 Notch | **94.9%** | Matches S&P model benchmarks |
+| LightGBM (Consumer) | **AUC-ROC (out-of-time)** | **0.686** | 0.660 (Logistic Regression) |
+| LightGBM (Consumer) | Validation | train ≤ 2016-11 · test > 2016-11 | no temporal leakage |
+| RandomForest (Corporate) | *Synthetic-data demo* | 67.2% exact / 94.9% ±1 notch | illustrative pipeline only |
+
+> **On the numbers, honestly:** the consumer AUC is reported **out-of-time** — a naïve
+> random split scores ~0.74, but that is optimistic for credit data because default
+> behaviour drifts with the macro cycle. 0.686 is the defensible estimate. The corporate
+> model is trained on synthetic data (features derived from the label), so its accuracy
+> measures the pipeline, **not** real predictive power.
 
 ---
 
@@ -80,9 +85,9 @@ credit-risk-engine/
 ## ML Pipeline
 
 ### Phase 1 — EDA
-- Loaded 200,000 rows from Lending Club (2007–2018Q4, 151 columns)
-- Defined binary target: `Charged Off` / `Default` → 1, `Fully Paid` → 0
-- Identified 20.28% default rate and class imbalance requiring SMOTE
+- Processed **1.37M terminal-status loans** from Lending Club (2007–2018Q4)
+- Defined binary target: `Charged Off` / `Default` / `Late` → 1, `Fully Paid` → 0
+- Identified 21.23% default rate and class imbalance requiring SMOTE
 - Profiled top predictors: `int_rate`, `grade`, `term`, `fico_range`, `dti`
 
 ### Phase 2 — Feature Engineering
@@ -90,22 +95,28 @@ credit-risk-engine/
 - Converted `earliest_cr_line` to `credit_age_years`
 - Engineered: `loan_to_income`, `fico_mid`, `installment_to_income`, `derog_marks`
 - One-hot encoded: `home_ownership`, `verification_status`, `purpose` (39 total features)
-- Applied SMOTE to training set only → 225,586 balanced rows
-- StandardScaler fitted on train, applied to test (no leakage)
+- **Out-of-time split** by `issue_d` (train ≤ 2016-11, test on later vintages)
+- StandardScaler fitted on train; SMOTE applied to the training partition only → 400,572 balanced rows (no leakage)
 
-### Phase 3 — Consumer Model Training
-- **Baseline:** Logistic Regression AUC 0.7170
-- **XGBoost** (GPU, 500 trees): AUC 0.7412
-- **LightGBM** (GPU, 500 trees): AUC **0.7425** — selected as best model
+### Phase 3 — Consumer Model Training (out-of-time AUC)
+- **Baseline:** Logistic Regression AUC 0.660
+- **XGBoost** (500 trees): AUC 0.689
+- **LightGBM** (500 trees): AUC **0.686** — deployed (comparable to XGB, faster SHAP)
+- *Honest note:* a random split scores ~0.74, but out-of-time is the defensible estimate for credit data
 - SHAP TreeExplainer generates per-prediction feature attribution
-- Model serialized with joblib for sub-100ms API inference
+- Reproducible via `scripts/train_consumer_model.py`
 
-### Phase 4 — Corporate Credit Model
-- Generated 5,000 synthetic companies with realistic Compustat-style financial ratios
-- Injected real-world noise: sector distortions (Utilities carry 1.5× higher debt), 8% analyst rating disagreement, distressed-but-profitable edge cases, and measurement noise across all ratio columns
+### Phase 4 — Corporate Credit Model *(synthetic demonstration)*
+> **Important — synthetic data.** The features here are generated *from* the rating
+> label plus noise, so the reported accuracy reflects how the pipeline recovers that
+> noise, **not** real predictive power. This module exists to demonstrate the
+> Altman Z-Score + RandomForest + SHAP **workflow**; swap in real financials
+> (e.g. Compustat / SEC filings) for a validated model.
+
+- Generated 5,000 synthetic companies with Compustat-style financial ratios
 - Computed Altman Z-Score: `Z = 1.2×X1 + 1.4×X2 + 3.3×X3 + 0.6×X4 + 1.0×X5`
 - Trained RandomForest (300 estimators) for 8-class AAA→D classification
-- Exact accuracy 67.2%, within-1-notch 94.9% — aligned with published academic benchmarks for noisy rating data
+- Pipeline metrics on synthetic test set: 67.2% exact, 94.9% within-1-notch (illustrative only)
 
 ---
 
@@ -158,7 +169,7 @@ curl -X POST http://localhost:8000/score/individual \
     {"feature": "grade_ordinal", "shap_value": 0.1923, "direction": "increases_risk"}
   ],
   "model": "LightGBM",
-  "model_auc": 0.7425
+  "model_auc": 0.686
 }
 ```
 
@@ -236,20 +247,21 @@ npm run dev
 
 ### (Optional) Reproduce the consumer model from scratch
 
-The committed LightGBM artifacts were produced from the full Lending Club dataset.
-To regenerate them end-to-end:
+The committed LightGBM artifacts were produced from the full Lending Club dataset
+with an out-of-time split. To regenerate them end-to-end:
 
 ```bash
 # Install the Kaggle CLI, place kaggle.json in ~/.kaggle/, then:
 cd backend/data/raw
 kaggle datasets download -d wordsforthewise/lending-club --unzip
+
+# Retrain the consumer model with the out-of-time split (reproduces AUC ~0.686):
+cd ../..
+python scripts/train_consumer_model.py
 ```
 
-Then run the notebooks in order (NVIDIA GPU with CUDA 11.8+ optional — falls back to CPU):
-1. `notebooks/01_eda_lending_club.ipynb`
-2. `notebooks/02_feature_engineering.ipynb`
-3. `notebooks/03_model_training.ipynb`
-4. `notebooks/04_corporate_credit.ipynb`
+The exploratory notebooks (`notebooks/01–04`) document the original EDA, feature
+engineering, model comparison, and corporate pipeline.
 
 ---
 
@@ -345,11 +357,11 @@ The corporate training script logs a full governance pass:
 
 ## Resume Highlights
 
-- Trained LightGBM credit risk classifier on 176K loan records achieving **AUC 0.7425** vs 0.7170 logistic regression baseline — 3.6% relative improvement — with GPU-accelerated training on NVIDIA CUDA hardware
-- Built 8-class corporate credit rating model (AAA→D, S&P-aligned) achieving **67% exact accuracy** and **95% within-1-notch accuracy**, incorporating Altman Z-Score and 17 financial ratios with sector-specific distortions
-- Deployed SHAP TreeExplainer for per-prediction feature attribution across 39 engineered features, enabling compliance-ready decision explanations aligned with model governance requirements
-- Built stress-testing simulator modeling macro scenarios (rate hikes up to +800bps, unemployment +15%) across loan portfolios, exposing concentration risk in high-leverage segments
-- Engineered full-stack platform: raw CSV → feature engineering → SMOTE balancing → GPU training → FastAPI REST API → React dashboard, with zero data leakage between train/test splits
+- Trained a LightGBM default classifier on **1.3M Lending Club loans** with an **out-of-time validation split**, achieving **AUC 0.686** vs a 0.660 logistic-regression baseline — an honest temporal evaluation that avoids the ~0.74 inflation of a random split
+- Deployed **SHAP TreeExplainer** for per-prediction feature attribution across 39 engineered features, making each lending decision auditable
+- Prototyped a corporate rating pipeline (Altman Z-Score + 8-class RandomForest, AAA→D) on synthetic financials to demonstrate the modeling/serving workflow end-to-end
+- Built a macro **scenario simulator** (rate + unemployment shocks) to show portfolio-level sensitivity of default probabilities
+- Shipped a **full-stack, containerized platform**: feature engineering → SMOTE → model training → FastAPI → React dashboard, with Docker, pytest, GitHub Actions CI, and a live deploy
 
 ---
 

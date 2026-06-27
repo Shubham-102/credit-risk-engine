@@ -27,8 +27,12 @@ if ($LASTEXITCODE -ge 8) { throw "robocopy failed (exit $LASTEXITCODE)" }
 Copy-Item "$root\deploy\huggingface\README.md" "$stage\README.md" -Force
 
 Push-Location $stage
+# git writes progress/warnings to stderr; under -ErrorActionPreference Stop that
+# would abort the script, so relax it here and check exit codes explicitly.
+$ErrorActionPreference = "Continue"
 try {
   git init -q
+  git config core.autocrlf false   # avoid noisy LF->CRLF conversion warnings
   # Hugging Face requires binary files (model .pkl) to be stored via Git LFS.
   git lfs install --local | Out-Null
   git lfs track "*.pkl" | Out-Null
@@ -39,6 +43,7 @@ try {
   git remote add space $SpaceUrl
   Write-Host "Pushing to $SpaceUrl (auth: HF username + WRITE token) ..."
   git push -f space main
+  if ($LASTEXITCODE -ne 0) { throw "git push failed (exit $LASTEXITCODE)" }
   Write-Host "`nDone. Build progress: $SpaceUrl  ->  Logs tab."
 }
 finally { Pop-Location }

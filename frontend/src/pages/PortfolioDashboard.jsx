@@ -51,7 +51,7 @@ export default function PortfolioDashboard() {
 
   return (
     <div>
-      <PageHeader title="Portfolio Risk Analytics" subtitle="STRESS TESTING · SCENARIO ANALYSIS · BASEL III" />
+      <PageHeader title="Portfolio Risk Analytics" subtitle="SCENARIO ANALYSIS · MACRO SHOCK SIMULATOR" />
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1.5rem", marginBottom: "1.5rem" }}>
 
@@ -108,7 +108,7 @@ export default function PortfolioDashboard() {
         <Card>
           <SectionLabel>MACRO STRESS TEST SIMULATOR</SectionLabel>
           <div style={{ fontSize: "10px", color: "var(--muted)", marginBottom: "1.5rem", lineHeight: 1.8 }}>
-            Simulate macro shock scenarios and measure portfolio impact. Aligned with Basel III stress testing requirements.
+            A simple simulator: apply rate / unemployment shocks to the portfolio and re-score to see how default probabilities shift.
           </div>
 
           <div style={{ marginBottom: "1.5rem" }}>
